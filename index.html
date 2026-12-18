@@ -135,10 +135,11 @@ nav button[aria-current=true]{color:var(--blue)}
 /* sheet */
 .scrim{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s}
 .scrim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:640px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:8px 18px calc(var(--sb) + 18px);max-height:92vh;overflow-y:auto;transform:translateY(105%);transition:transform .25s ease}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:640px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:8px 18px calc(var(--sb) + 18px);max-height:92vh;max-height:calc(100dvh - var(--st) - 24px);overflow-y:auto;overscroll-behavior:contain;transform:translateY(105%);transition:transform .25s ease}
 .sheet.on{transform:none}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
-.shTop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.shTop{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:-8px;z-index:2;background:var(--panel);margin:0 -18px;padding:8px 18px 10px;border-bottom:1px solid transparent}
+.sheet.scrolled .shTop{border-bottom-color:var(--line)}
 .shTop h2{margin:0;font-size:22px;line-height:1.2}
 .x{min-height:40px;padding:0 6px;color:var(--blue)}
 .shFam{color:var(--mute);font-size:14px;margin-top:2px}
@@ -427,7 +428,7 @@ function render(){
 
 /* ---------- sheet ---------- */
 let sh=null; // {mode:'view'|'add'|'ren', t, i, fam}
-function openSheet(s){sh=s;drawSheet();$('sheet').scrollTop=0;$('scrim').classList.add('on');$('sheet').classList.add('on')}
+function openSheet(s){sh=s;drawSheet();$('sheet').scrollTop=0;$('sheet').classList.remove('scrolled');$('scrim').classList.add('on');$('sheet').classList.add('on')}
 function syncPick(){
   const pp=[...document.querySelectorAll('.pp')];
   document.querySelectorAll('.pf').forEach(f=>{const m=pp.filter(p=>p.dataset.of===f.dataset.pf),on=m.filter(p=>p.getAttribute('aria-checked')==='true').length;f.setAttribute('aria-checked',on===0?'false':on===m.length?'true':'mixed')});
@@ -524,6 +525,7 @@ $('sheet').addEventListener('submit',e=>{
   save();closeSheet();render();
 });
 $('scrim').addEventListener('click',closeSheet);
+$('sheet').addEventListener('scroll',()=>$('sheet').classList.toggle('scrolled',$('sheet').scrollTop>8),{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sh)closeSheet()});
 
 /* ---------- undo toast ---------- */
