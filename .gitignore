@@ -1,0 +1,7 @@
+# Personal data never goes in this repo — keep backups on your own devices.
+milestones-backup-*.json
+*backup*.json
+*.xls
+*.xlsx
+*.csv
+.DS_Store

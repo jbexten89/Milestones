@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a1e26"/>
+      <stop offset="1" stop-color="#07080A"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="512" cy="250" r="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E3A04F" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#E3A04F" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".28"/>
+      <stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".22"/>
+    </linearGradient>
+    <linearGradient id="flame" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#E3A04F"/>
+      <stop offset="1" stop-color="#FFE2A8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="228" fill="url(#bg)"/>
+  <circle cx="512" cy="250" r="300" fill="url(#glow)"/>
+  <!-- ground -->
+  <ellipse cx="512" cy="858" rx="290" ry="26" fill="#000" opacity=".45"/>
+  <!-- stones, bottom to top -->
+  <g>
+    <rect x="232" y="708" width="560" height="150" rx="75" fill="#5EC8C0"/>
+    <rect x="232" y="708" width="560" height="150" rx="75" fill="url(#sheen)"/>
+  </g>
+  <g transform="rotate(-4 512 640)">
+    <rect x="290" y="578" width="444" height="132" rx="66" fill="#A78BFA"/>
+    <rect x="290" y="578" width="444" height="132" rx="66" fill="url(#sheen)"/>
+  </g>
+  <g transform="rotate(3 512 520)">
+    <rect x="346" y="462" width="332" height="118" rx="59" fill="#F28FAD"/>
+    <rect x="346" y="462" width="332" height="118" rx="59" fill="url(#sheen)"/>
+  </g>
+  <g>
+    <rect x="404" y="360" width="216" height="104" rx="52" fill="#2F9BFF"/>
+    <rect x="404" y="360" width="216" height="104" rx="52" fill="url(#sheen)"/>
+  </g>
+  <rect x="506" y="330" width="12" height="34" rx="6" fill="#0b0c0f"/>
+  <!-- candle flame on the top stone -->
+  <path d="M512 150 C 470 215 452 255 462 296 C 470 330 492 350 512 350 C 532 350 554 330 562 296 C 572 255 554 215 512 150 Z" fill="url(#flame)"/>
+  <path d="M512 248 C 496 278 492 300 498 318 C 502 330 507 336 512 336 C 517 336 522 330 526 318 C 532 300 528 278 512 248 Z" fill="#fff" opacity=".85"/>
+</svg>
