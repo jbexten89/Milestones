@@ -169,6 +169,12 @@ nav button[aria-current=true]{color:var(--blue)}
 .msc .when{font-size:13px;color:var(--mute)}
 .msc.tday{border-color:var(--amber)}.msc.tday .n{color:var(--amber)}
 .u.gone .cal b,.u.gone .pn{color:var(--mute)}
+.u.was{opacity:.55}.u.was .uin{color:var(--mute)}
+.tmH{display:flex;align-items:baseline;justify-content:space-between;margin:4px 2px 10px}
+.tmH b{font-size:20px;font-weight:700;color:var(--ink)}
+.tmH span{font-size:13px;color:var(--mute)}
+.tmH em{font-style:normal;color:var(--blue);font-weight:700}
+.tmEmpty{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;color:var(--mute);font-size:15px;text-align:center}
 .note{margin-top:12px;background:var(--panel2);border-radius:12px;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
 .note span{display:block;font-size:12px;color:var(--mute);margin-bottom:2px}
 textarea.txt{font:inherit;font-size:16px;height:auto;min-height:88px;padding:10px 12px;resize:vertical;line-height:1.4}
@@ -379,8 +385,27 @@ function listView(t){
 }
 function upView(){
   const items=[...rowsFor('b'),...rowsFor('a')].filter(r=>!r.c.future&&r.c.until<366).sort((x,y)=>x.c.until-y.c.until||x.name.localeCompare(y.name));
+  // ---- This month: everything in the as-of date's month, including dates already past ----
+  const A=parse(asOf()),At=utc(A.y,A.m,A.d);
+  const tm=[...rowsFor('b'),...rowsFor('a')].filter(r=>{const p=parse(r.date);return p.m===A.m&&A.y-p.y>=1}).map(r=>{
+    const p=parse(r.date),t=occ(A.y,p);return Object.assign(r,{tmDay:new Date(t).getUTCDate(),tmDiff:Math.round((t-At)/864e5),tmN:A.y-p.y,tmT:t})
+  }).sort((x,y)=>x.tmDiff-y.tmDiff||x.name.localeCompare(y.name));
+  const left=tm.filter(r=>r.tmDiff>=0).length;
+  const tmRows=tm.map(r=>{
+    const past=r.tmDiff<0,d=new Date(r.tmT),n=r.tmN;
+    const cls=r.gone?' gone':past?' was':r.tmDiff===0?' tday':' soon';
+    const what=r.gone?(past?'Would have been ':'Would be ')+n+' · in memory'
+      :r.t==='b'?(past?'Turned ':r.tmDiff===0?'Turns ':'Turns ')+n+(isMS('b',n)?'<span class="ms">Milestone</span>':'')
+      :ord(n)+' anniversary'+(ANN[n]?' · '+ANN[n]:'')+(isMS('a',n)?'<span class="ms">Milestone</span>':'');
+    const when=r.tmDiff===0?'today':r.tmDiff===-1?'yesterday':past?(-r.tmDiff)+' days ago':untilTxt(r.tmDiff);
+    return '<button class="u'+cls+'" data-t="'+r.t+'" data-i="'+r.i+'"'+cv(r.fam)+'><span class="cal"><b>'+r.tmDay+'</b><span>'+DOW[d.getUTCDay()].slice(0,3)+'</span></span><span><span class="pn" style="display:block">'+esc(r.name)+(r.t==='a'?'<span class="kind">Anniv.</span>':'')+'</span><span class="ps" style="display:block">'+what+(r.fam?' · <span class="fc">'+esc(r.fam)+'</span>':'')+'</span></span><span class="uin">'+when+'</span></button>';
+  }).join('');
+  const thisMonth='<div class="tmH"><b>This month · '+MONL[A.m-1]+'</b><span>'+(tm.length?tm.length+' total · <em>'+left+' to go</em>':'')+'</span></div>'+
+    (tm.length?'<div class="flat" style="margin-bottom:18px">'+tmRows+'</div>':'<div class="tmEmpty" style="margin-bottom:18px">No birthdays or anniversaries in '+MONL[A.m-1]+'.</div>');
+
   let html='',cur=-1,open=false;
   for(const r of items){
+    {const dn=new Date(r.c.next);if(dn.getUTCMonth()+1===A.m&&dn.getUTCFullYear()===A.y)continue}
     const d=new Date(r.c.next),m=d.getUTCMonth()+d.getUTCFullYear()*12;
     if(m!==cur){if(open)html+='</div>';html+='<div class="mon">'+MONL[d.getUTCMonth()]+' '+d.getUTCFullYear()+'</div><div class="flat">';cur=m;open=true}
     const cls=r.gone?' gone':r.c.until===0?' tday':r.c.until<=30?' soon':'';
@@ -393,7 +418,7 @@ function upView(){
     const d=new Date(r.c.next);
     return '<button class="msc'+(r.c.until===0?' tday':'')+'" data-t="'+r.t+'" data-i="'+r.i+'"'+cv(r.fam)+'><div class="n">'+(r.t==='a'?ord(r.c.turning):r.c.turning)+'</div><div class="k">'+(r.t==='b'?'birthday':esc(ANN[r.c.turning]||'')+' anniversary')+'</div><div class="who">'+esc(r.name)+'</div><div class="when">'+MON[d.getUTCMonth()]+' '+d.getUTCDate()+' · '+untilTxt(r.c.until)+'</div></button>';
   }).join('')+'</div>':'';
-  $('v-up').innerHTML=items.length?cards+'<div class="secH"><span>Next 12 months · birthdays and anniversaries</span></div>'+html:'<div class="empty">Nothing coming up.</div>';
+  $('v-up').innerHTML=(data.b.length+data.a.length)?thisMonth+cards+(html?'<div class="secH"><span>After this month · next 12 months</span></div>'+html:''):'<div class="empty">Nothing coming up.</div>';
 }
 function calcView(){
   const v=$('qd').value,o=$('qout');
